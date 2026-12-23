@@ -728,6 +728,8 @@ tanggalBtn.addEventListener('click', () => {
   tanggalBtn.setAttribute('aria-expanded', open);
   if (open) renderCalendar();
 });
+calendarEl.addEventListener('click', e => e.stopPropagation());
+tanggalBtn.addEventListener('click', e => e.stopPropagation());
 document.addEventListener('click', e => {
   if (!e.target.closest('.date-wrap')){ calendarEl.classList.remove('open'); tanggalBtn.setAttribute('aria-expanded','false'); }
 });
