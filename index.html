@@ -500,7 +500,7 @@ function tambahPesanAI(teks){
   const wrap = document.createElement('div'); wrap.className = 'msg-wrap';
   const el = document.createElement('div');
   el.className = 'msg ai';
-  el.innerHTML = teks.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/^[-•]\s+/gm,'• ');
+  el.innerHTML = teks.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*([^*]+)\*\*/g,'$1').replace(/^[-•]\s+/gm,'• ');
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'doctor-btn';
   btn.innerHTML = '🩺 Ketemu Dokter';
