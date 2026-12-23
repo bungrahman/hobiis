@@ -38,6 +38,35 @@ p,li{color:#33473f} ul{padding-left:1.2rem}
 .btn{display:inline-block;background:#b9e26b;color:#0a3d30;font-weight:800;text-decoration:none;border-radius:999px;padding:13px 24px;margin-top:10px}
 .note{background:#eef6f1;border:1px solid #d7e5dc;border-radius:16px;padding:16px 18px;font-size:.92rem}
 footer{color:#5d726a;padding:30px 0 50px;font-size:.92rem}
+
+:root{--pine:#0e4f3e;--pine-2:#0a3d30;--lime:#b9e26b;--line:#d7e5dc;--mint:#eef6f1;--leaf:#2e9e6b;--sun:#f2c94c;--muted:#5d726a;--shadow:0 24px 60px rgba(14,79,62,.14)}
+.chat-fab{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;align-items:center;gap:10px;background:var(--pine);color:#fff;border:0;border-radius:999px;padding:14px 20px 14px 16px;font-weight:800;font-size:.98rem;cursor:pointer;box-shadow:0 16px 38px rgba(18,60,45,.35);font-family:inherit}
+.chat-fab .fab-ic{width:34px;height:34px;border-radius:50%;background:var(--lime);display:grid;place-items:center;position:relative;flex:none}
+.chat-fab .fab-dot{position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#2ee06f;border:2px solid var(--pine)}
+.chat-card{position:fixed;right:20px;bottom:92px;z-index:61;width:min(400px,calc(100vw - 24px));display:flex;flex-direction:column;max-height:min(640px,calc(100dvh - 112px));background:#fff;border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);overflow:hidden;transform-origin:bottom right;transition:opacity .18s,transform .18s;font-family:inherit}
+.chat-card:not(.open){opacity:0;transform:translateY(14px) scale(.97);pointer-events:none}
+.chat-head{background:var(--pine);color:#fff;padding:13px 16px;display:flex;gap:11px;align-items:center}
+.avatar{width:38px;height:38px;font-size:.85rem;border-radius:50%;background:var(--lime);color:var(--pine-2);display:grid;place-items:center;font-weight:800;flex:none}
+.chat-head h2{font-size:.95rem;margin:0;line-height:1.25;color:#fff}.chat-head p{margin:0;color:#cfe6da;font-size:.78rem}
+.chat-close{margin-left:auto;background:rgba(255,255,255,.14);color:#fff;border:0;width:36px;height:36px;border-radius:50%;cursor:pointer;flex:none}
+.chat-body{flex:1;min-height:220px;overflow-y:auto;padding:18px;background:linear-gradient(#f4faf6,#fff);display:flex;flex-direction:column;gap:12px}
+.msg{max-width:88%;padding:12px 15px;border-radius:18px;font-size:.96rem;white-space:pre-wrap;word-break:break-word;line-height:1.55}
+.msg.ai{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:6px}
+.msg.user{align-self:flex-end;background:var(--pine);color:#fff;border-bottom-right-radius:6px}
+.msg-wrap{display:flex;flex-direction:column;gap:8px;max-width:88%}.msg-wrap .msg{max-width:100%}
+.doctor-btn{align-self:flex-start;background:var(--sun);color:#4a3600;border:0;border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer;font-family:inherit}
+.typing{display:inline-flex;gap:5px;padding:14px 16px}.typing i{width:8px;height:8px;border-radius:50%;background:#9db8ab;animation:blink 1s infinite}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.chips{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;padding:12px 16px 4px;background:#fff;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;white-space:nowrap;border:1.5px solid var(--line);background:var(--mint);color:var(--pine);border-radius:999px;padding:7px 13px;font-weight:700;font-size:.86rem;cursor:pointer;font-family:inherit}
+.chat-form{display:flex;gap:10px;padding:14px 16px 16px;background:#fff}
+.chat-form textarea{flex:1;resize:none;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;min-height:50px;outline:none;font-family:inherit}
+.send{width:52px;border-radius:16px;border:0;background:var(--pine);color:#fff;cursor:pointer;font-size:1.15rem;flex:none}
+.disclaimer{padding:0 16px 14px;font-size:.8rem;color:var(--muted);background:#fff;display:flex;align-items:center;gap:8px;margin:0}
+.disclaimer-btn{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);background:var(--mint);color:var(--pine);font-weight:800;font-size:.78rem;cursor:pointer;flex:none}
+.disclaimer-text{display:none}.disclaimer.open .disclaimer-text{display:inline}
+@media(max-width:560px){.chat-fab{right:14px;bottom:14px;padding:12px 17px 12px 13px}.chat-card{right:12px;bottom:82px;max-height:calc(100dvh - 96px)}}
 </style>
 </head>
 <body>
@@ -70,5 +99,41 @@ footer{color:#5d726a;padding:30px 0 50px;font-size:.92rem}
   <p class="note">Artikel ini bersifat edukasi umum. Jika keluhan berat, menetap, atau disertai tanda bahaya, segera periksakan diri ke dokter atau IGD terdekat.</p>
 </main>
 <footer><div class="wrap">Rumah Sehat Hobiis · Hypnotherapy · Konseling · Acupressure · Kop Cakra · Reservasi +62 851 7700 0139</div></footer>
+
+<button class="chat-fab" id="chatFab" type="button" aria-expanded="false" aria-controls="konsultasi"><span class="fab-ic" aria-hidden="true">💬<span class="fab-dot"></span></span>Konsultasi AI</button>
+<div class="chat-card" id="konsultasi" aria-label="Widget konsultasi AI">
+  <div class="chat-head"><div class="avatar" aria-hidden="true">AI</div><div><h2>Asisten Konsultasi Hobiis</h2><p>Online — ceritakan keluhan Anda</p></div><button class="chat-close" id="chatClose" type="button" aria-label="Tutup konsultasi">✕</button></div>
+  <div class="chat-body" id="chatBody" aria-live="polite"></div>
+  <div class="chips" id="chips">
+    <button class="chip" type="button">Saya sering cemas dan susah tidur</button>
+    <button class="chip" type="button">Badan pegal dan tegang terus</button>
+    <button class="chip" type="button">Mau lepas dari kebiasaan buruk</button>
+    <button class="chip" type="button">Layanan apa yang cocok buat saya?</button>
+  </div>
+  <form class="chat-form" id="chatForm"><textarea id="chatInput" rows="1" placeholder="Tulis keluhan Anda…" aria-label="Pesan konsultasi" required></textarea><button class="send" type="submit" aria-label="Kirim pesan">➤</button></form>
+  <p class="disclaimer" id="disclaimer"><button class="disclaimer-btn" id="disclaimerBtn" type="button" aria-label="Info penting" aria-expanded="false">!</button><span class="disclaimer-text">Jawaban AI bersifat gambaran awal dan bukan diagnosis medis. Untuk kondisi darurat, segera ke IGD / hubungi 119.</span></p>
+</div>
+<script>
+const AI_WEBHOOK_URL="https://n8n.cikadu.com/webhook/hobiis-ai-konsultasi";
+const chatBody=document.getElementById('chatBody'),chatForm=document.getElementById('chatForm'),chatInput=document.getElementById('chatInput');
+const chatCard=document.getElementById('konsultasi'),chatFab=document.getElementById('chatFab');
+const riwayat=[];
+function scrollChat(){chatBody.scrollTop=chatBody.scrollHeight}
+function bukaChat(){chatCard.classList.add('open');chatFab.setAttribute('aria-expanded','true');scrollChat();setTimeout(()=>chatInput.focus({preventScroll:true}),200)}
+function tutupChat(){chatCard.classList.remove('open');chatFab.setAttribute('aria-expanded','false')}
+chatFab.addEventListener('click',()=>chatCard.classList.contains('open')?tutupChat():bukaChat());
+document.getElementById('chatClose').addEventListener('click',tutupChat);
+document.querySelectorAll('a[href$="#konsultasi"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();bukaChat()}));
+const disclaimer=document.getElementById('disclaimer');
+document.getElementById('disclaimerBtn').addEventListener('click',()=>disclaimer.classList.toggle('open'));
+function tambahUser(t){const el=document.createElement('div');el.className='msg user';el.textContent=t;chatBody.appendChild(el);scrollChat()}
+function tambahAI(t){const wrap=document.createElement('div');wrap.className='msg-wrap';const el=document.createElement('div');el.className='msg ai';el.innerHTML=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*([^*]+)\*\*/g,'$1').replace(/^[-•]\s+/gm,'• ');const btn=document.createElement('button');btn.type='button';btn.className='doctor-btn';btn.innerHTML='🩺 Ketemu Dokter';btn.addEventListener('click',()=>{location.href='../index.html#booking'});wrap.append(el,btn);chatBody.appendChild(wrap);scrollChat()}
+async function kirim(t){t=t.trim();if(!t)return;tambahUser(t);riwayat.push({role:'user',text:t});const typing=document.createElement('div');typing.className='msg ai typing';typing.innerHTML='<i></i><i></i><i></i>';chatBody.appendChild(typing);scrollChat();
+try{const r=await fetch(AI_WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pesan:t,riwayat:riwayat.slice(0,-1)})});const d=await r.json();typing.remove();const balasan=d.balasan||d.reply||d.output||d.text||'Maaf, asisten sedang bermasalah. Silakan tekan tombol Ketemu Dokter.';riwayat.push({role:'ai',text:balasan});tambahAI(balasan)}catch(e){typing.remove();tambahAI('Maaf, koneksi ke asisten AI sedang bermasalah. Anda tetap bisa langsung booking ketemu dokter lewat tombol di bawah ini.')}}
+chatForm.addEventListener('submit',e=>{e.preventDefault();const t=chatInput.value;chatInput.value='';kirim(t)});
+chatInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();chatForm.requestSubmit()}});
+document.getElementById('chips').addEventListener('click',e=>{if(e.target.classList.contains('chip'))kirim(e.target.textContent)});
+tambahAI('Halo, saya asisten konsultasi Rumah Sehat Hobiis. Ceritakan keluhan atau pertanyaan Anda.');
+</script>
 </body>
 </html>

@@ -640,6 +640,7 @@ function bukaBooking(){
   setTimeout(() => document.getElementById('nama').focus({preventScroll:true}), 600);
 }
 document.querySelectorAll('[data-open-booking]').forEach(b => b.addEventListener('click', bukaBooking));
+if (location.hash === '#booking') bukaBooking();
 
 const panelKlinik = document.getElementById('panelKlinik');
 const panelSendiri = document.getElementById('panelSendiri');
