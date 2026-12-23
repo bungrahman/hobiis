@@ -1,0 +1,60 @@
+{
+  "name": "Hobiis - AI Konsultasi (LiteLLM Groq)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "hobiis-ai-konsultasi",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-ai",
+      "name": "Webhook AI Konsultasi",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://llm.appku.qzz.io/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'groq/llama-3.3-70b-versatile', temperature: 0.6, max_tokens: 500, messages: [ { role: 'system', content: 'Kamu asisten konsultasi Rumah Sehat Hobiis (@hobiis.id). Layanan: Hypnotherapy, Konseling, Acupressure, Kop Cakra. Jawab dalam Bahasa Indonesia yang hangat, singkat, dan jelas. Beri gambaran awal saja, jangan mendiagnosis pasti, jangan meresepkan obat, jangan menjanjikan kesembuhan. Untuk tanda bahaya atau kondisi darurat, arahkan ke IGD/119. Di akhir jawaban, ajak pengguna menekan tombol Ketemu Dokter untuk booking di klinik atau lokasi pilihan mereka.' }, ...($json.body.riwayat || []).slice(-8).map(m => ({ role: m.role === 'ai' ? 'assistant' : 'user', content: m.text })), { role: 'user', content: $json.body.pesan } ] }) }}",
+        "options": { "timeout": 60000 }
+      },
+      "id": "litellm-groq",
+      "name": "LiteLLM Groq",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ balasan: $json.choices[0].message.content }) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              { "name": "Access-Control-Allow-Origin", "value": "*" },
+              { "name": "Content-Type", "value": "application/json" }
+            ]
+          }
+        }
+      },
+      "id": "respond-ai",
+      "name": "Balas ke Website",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [720, 300]
+    }
+  ],
+  "connections": {
+    "Webhook AI Konsultasi": { "main": [[{ "node": "LiteLLM Groq", "type": "main", "index": 0 }]] },
+    "LiteLLM Groq": { "main": [[{ "node": "Balas ke Website", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}
