@@ -90,6 +90,9 @@ h1 .hl{color:var(--leaf)}
   .kicker{font-size:.74rem;padding:7px 11px;gap:7px;white-space:nowrap}
   .kicker .dot{flex:none}
 }
+
+.field input[type="date"],.field input[type="time"]{font-weight:700;color:var(--pine);background:var(--mint);cursor:pointer}
+.field input[type="date"]::-webkit-calendar-picker-indicator,.field input[type="time"]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.65;padding:4px}
 /* Widget konsultasi AI */
 .chat-card{background:#fff;border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);overflow:hidden}
 .chat-head{background:var(--pine);color:#fff;padding:13px 16px;display:flex;gap:11px;align-items:center}
@@ -653,9 +656,22 @@ document.querySelectorAll('input[name="lokasi_tipe"]').forEach(radio => {
   });
 });
 
-/* Tanggal minimal = hari ini */
+/* Tanggal minimal = hari ini (WIB), maksimal 60 hari ke depan */
 const tanggalEl = document.getElementById('tanggal');
-tanggalEl.min = new Date().toISOString().split('T')[0];
+function tanggalWIB(offsetHari){
+  const d = new Date(Date.now() + 7*60*60*1000 + (offsetHari||0)*24*60*60*1000);
+  return d.toISOString().split('T')[0];
+}
+tanggalEl.min = tanggalWIB(0);
+tanggalEl.max = tanggalWIB(60);
+tanggalEl.addEventListener('change', () => {
+  if (tanggalEl.value && tanggalEl.value < tanggalWIB(0)){
+    tanggalEl.value = '';
+    const fm = document.getElementById('formMsg');
+    fm.className = 'form-msg err';
+    fm.textContent = 'Tanggal yang sudah lewat tidak bisa dipilih. Silakan pilih tanggal hari ini atau setelahnya.';
+  }
+});
 
 function normalisasiWA(nomor){
   let n = (nomor || '').replace(/[^\d]/g, '');
@@ -697,7 +713,7 @@ function updateSummary(){
     ? 'di <b>Klinik Rumah Sehat Hobiis</b>'
     : 'di <b>lokasi Anda</b>' + (d.alamat_lokasi_sendiri ? ' — ' + d.alamat_lokasi_sendiri : '');
   summary.innerHTML = 'Ringkasan: <b>' + (d.nama_lengkap || '—') + '</b> booking ketemu dokter ' + lokasi +
-    (d.tanggal ? ', tanggal <b>' + d.tanggal + '</b>' : '') +
+    (d.tanggal ? ', tanggal <b>' + new Date(d.tanggal + 'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) + '</b>' : '') +
     (d.jam ? ' jam <b>' + d.jam + ' WIB</b>' : '') + '.';
   summary.classList.add('show');
 }
@@ -717,6 +733,7 @@ document.getElementById('bookingForm').addEventListener('submit', async e => {
   if (d.lokasi_tipe === 'lokasi_sendiri' && !d.alamat_lokasi_sendiri) kurang.push('alamat lokasi pertemuan');
   if (d.lokasi_tipe === 'lokasi_sendiri' && !d.kota_kecamatan) kurang.push('kota/kecamatan');
   if (!d.tanggal) kurang.push('tanggal');
+  else if (d.tanggal < tanggalWIB(0)) kurang.push('tanggal hari ini atau setelahnya (tanggal lewat tidak bisa)');
   if (!d.jam) kurang.push('jam');
   if (!d.keluhan) kurang.push('keluhan');
   if (!document.getElementById('setuju').checked) kurang.push('persetujuan dihubungi via WhatsApp');
