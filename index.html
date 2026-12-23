@@ -54,6 +54,22 @@ h1 .hl{color:var(--leaf)}
   .menu{gap:0}
   .menu .btn{padding:10px 16px;font-size:.9rem}
 }
+
+.burger{display:none;background:#fff;border:1.5px solid var(--line);border-radius:12px;width:42px;height:42px;cursor:pointer;font-size:1.15rem;color:var(--pine);flex:none}
+.mobile-menu{display:none}
+@media(max-width:920px){
+  .burger{display:grid;place-items:center}
+  .mobile-menu{position:absolute;top:calc(100% + 8px);right:4%;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:10px;min-width:210px;z-index:55}
+  .mobile-menu.open{display:block}
+  .mobile-menu a{display:block;padding:11px 14px;border-radius:12px;text-decoration:none;font-weight:700;color:var(--pine)}
+  .mobile-menu a:hover{background:var(--mint)}
+  .topbar{position:sticky}
+  .nav{position:relative}
+}
+.disclaimer{display:flex;align-items:center;gap:8px}
+.disclaimer-btn{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);background:var(--mint);color:var(--pine);font-weight:800;font-size:.78rem;cursor:pointer;flex:none;display:grid;place-items:center;padding:0}
+.disclaimer-text{display:none}
+.disclaimer.open .disclaimer-text{display:inline}
 /* Widget konsultasi AI */
 .chat-card{background:#fff;border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);overflow:hidden}
 .chat-head{background:var(--pine);color:#fff;padding:13px 16px;display:flex;gap:11px;align-items:center}
@@ -181,6 +197,14 @@ footer a{color:#fff;font-weight:700;text-decoration:none}
       <a href="https://www.instagram.com/hobiis.id/" target="_blank" rel="noopener">Instagram</a>
       <a class="btn btn-primary" href="#konsultasi">Konsultasi AI</a>
     </nav>
+    <button class="burger" id="burger" type="button" aria-label="Buka menu" aria-expanded="false">☰</button>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="#layanan">Layanan</a>
+      <a href="#cara">Cara Booking</a>
+      <a href="#artikel">Artikel</a>
+      <a href="https://www.instagram.com/hobiis.id/" target="_blank" rel="noopener">Instagram</a>
+      <a href="#konsultasi">Konsultasi AI</a>
+    </div>
   </div>
 </header>
 
@@ -434,7 +458,7 @@ footer a{color:#fff;font-weight:700;text-decoration:none}
           <textarea id="chatInput" rows="1" placeholder="Tulis keluhan atau pertanyaan Anda…" aria-label="Pesan konsultasi" required></textarea>
           <button class="send" type="submit" aria-label="Kirim pesan">➤</button>
         </form>
-        <p class="disclaimer">Jawaban AI bersifat gambaran awal dan bukan diagnosis medis. Untuk kondisi darurat, segera ke IGD / hubungi 119.</p>
+        <p class="disclaimer" id="disclaimer"><button class="disclaimer-btn" id="disclaimerBtn" type="button" aria-label="Info penting" aria-expanded="false">!</button><span class="disclaimer-text">Jawaban AI bersifat gambaran awal dan bukan diagnosis medis. Untuk kondisi darurat, segera ke IGD / hubungi 119.</span></p>
       </div>
 <script>
 /* ============================================================
@@ -568,6 +592,14 @@ chatFab.addEventListener('click', () => chatCard.classList.contains('open') ? tu
 document.getElementById('chatClose').addEventListener('click', tutupChat);
 document.querySelectorAll('a[href="#konsultasi"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); bukaChat(); }));
 if (location.hash === '#konsultasi') bukaChat();
+
+
+const burger=document.getElementById('burger'),mobileMenu=document.getElementById('mobileMenu');
+burger.addEventListener('click',()=>{const open=mobileMenu.classList.toggle('open');burger.setAttribute('aria-expanded',open);burger.textContent=open?'✕':'☰';});
+mobileMenu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{mobileMenu.classList.remove('open');burger.textContent='☰';burger.setAttribute('aria-expanded','false');}));
+document.addEventListener('click',e=>{if(!e.target.closest('.nav')){mobileMenu.classList.remove('open');burger.textContent='☰';}});
+const disclaimer=document.getElementById('disclaimer'),disclaimerBtn=document.getElementById('disclaimerBtn');
+disclaimerBtn.addEventListener('click',()=>{const open=disclaimer.classList.toggle('open');disclaimerBtn.setAttribute('aria-expanded',open);});
 
 /* Pesan pembuka */
 tambahPesanAI("Halo, saya asisten konsultasi Rumah Sehat Hobiis. Ceritakan keluhan atau pertanyaan Anda — misalnya soal kecemasan, susah tidur, badan pegal, atau kebiasaan yang ingin diubah. Nanti saya bantu beri gambaran awalnya.");
