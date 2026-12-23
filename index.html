@@ -93,6 +93,24 @@ h1 .hl{color:var(--leaf)}
 
 .field input[type="date"],.field input[type="time"]{font-weight:700;color:var(--pine);background:var(--mint);cursor:pointer}
 .field input[type="date"]::-webkit-calendar-picker-indicator,.field input[type="time"]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.65;padding:4px}
+
+.date-wrap{position:relative}
+.date-btn{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-weight:700;color:var(--pine);font-family:inherit;text-align:left}
+.date-btn .ph{color:var(--muted);font-weight:600}
+.date-btn:hover{border-color:var(--leaf)}
+.calendar{position:absolute;top:calc(100% + 8px);left:0;z-index:40;width:min(320px,calc(100vw - 48px));background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:16px;display:none}
+.calendar.open{display:block}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-head b{color:var(--pine)}
+.cal-nav{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--mint);color:var(--pine);cursor:pointer;font-weight:800}
+.cal-nav:disabled{opacity:.35;cursor:default}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-dow{font-size:.72rem;font-weight:800;color:var(--muted);padding:4px 0}
+.cal-day{border:0;background:transparent;border-radius:12px;padding:9px 0;cursor:pointer;font-weight:700;color:var(--ink);font-family:inherit}
+.cal-day:hover:not(:disabled){background:var(--mint)}
+.cal-day.today{box-shadow:inset 0 0 0 1.5px var(--leaf)}
+.cal-day.selected{background:var(--pine);color:#fff}
+.cal-day:disabled{color:#b9c8bf;cursor:default;text-decoration:line-through}
 /* Widget konsultasi AI */
 .chat-card{background:#fff;border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);overflow:hidden}
 .chat-head{background:var(--pine);color:#fff;padding:13px 16px;display:flex;gap:11px;align-items:center}
@@ -409,7 +427,11 @@ footer a{color:#fff;font-weight:700;text-decoration:none}
           <div class="grid2">
             <div class="field">
               <label for="tanggal">Tanggal yang diinginkan *</label>
-              <input id="tanggal" type="date" required>
+              <div class="date-wrap">
+                <button class="date-btn" id="tanggalBtn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="ph" id="tanggalLabel">Pilih tanggal…</span><span aria-hidden="true">📅</span></button>
+                <input id="tanggal" type="hidden">
+                <div class="calendar" id="calendar" role="dialog" aria-label="Pilih tanggal booking"></div>
+              </div>
             </div>
             <div class="field">
               <label for="jam">Jam yang diinginkan *</label>
@@ -664,13 +686,50 @@ function tanggalWIB(offsetHari){
 }
 tanggalEl.min = tanggalWIB(0);
 tanggalEl.max = tanggalWIB(60);
-tanggalEl.addEventListener('change', () => {
-  if (tanggalEl.value && tanggalEl.value < tanggalWIB(0)){
-    tanggalEl.value = '';
-    const fm = document.getElementById('formMsg');
-    fm.className = 'form-msg err';
-    fm.textContent = 'Tanggal yang sudah lewat tidak bisa dipilih. Silakan pilih tanggal hari ini atau setelahnya.';
+/* Kalender custom se-gaya form */
+const tanggalBtn = document.getElementById('tanggalBtn');
+const tanggalLabel = document.getElementById('tanggalLabel');
+const calendarEl = document.getElementById('calendar');
+let calCursor = new Date(tanggalWIB(0) + 'T00:00:00'); calCursor.setDate(1);
+const NAMA_BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function fmtTanggal(v){ return new Date(v + 'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }
+function renderCalendar(){
+  const y = calCursor.getFullYear(), m = calCursor.getMonth();
+  const first = new Date(y, m, 1);
+  const startDow = (first.getDay() + 6) % 7; // Senin = 0
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const minD = tanggalWIB(0), maxD = tanggalWIB(60);
+  const prevDisabled = (y + '-' + String(m+1).padStart(2,'0')) <= minD.slice(0,7);
+  const nextDate = new Date(y, m + 1, 1);
+  const nextDisabled = (nextDate.getFullYear() + '-' + String(nextDate.getMonth()+1).padStart(2,'0') + '-01') > maxD;
+  let h = '<div class="cal-head"><button class="cal-nav" id="calPrev" type="button" aria-label="Bulan sebelumnya" ' + (prevDisabled?'disabled':'') + '>‹</button><b>' + NAMA_BULAN[m] + ' ' + y + '</b><button class="cal-nav" id="calNext" type="button" aria-label="Bulan berikutnya" ' + (nextDisabled?'disabled':'') + '>›</button></div><div class="cal-grid">';
+  ['Sen','Sel','Rab','Kam','Jum','Sab','Min'].forEach(d => h += '<span class="cal-dow">' + d + '</span>');
+  for (let i=0;i<startDow;i++) h += '<span></span>';
+  for (let d=1; d<=daysInMonth; d++){
+    const v = y + '-' + String(m+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+    const dis = v < minD || v > maxD;
+    h += '<button type="button" class="cal-day' + (v===minD?' today':'') + (v===tanggalEl.value?' selected':'') + '" data-date="' + v + '" ' + (dis?'disabled':'') + '>' + d + '</button>';
   }
+  calendarEl.innerHTML = h + '</div>';
+  const prev = document.getElementById('calPrev'), next = document.getElementById('calNext');
+  if (prev) prev.addEventListener('click', () => { calCursor.setMonth(calCursor.getMonth()-1); renderCalendar(); });
+  if (next) next.addEventListener('click', () => { calCursor.setMonth(calCursor.getMonth()+1); renderCalendar(); });
+  calendarEl.querySelectorAll('.cal-day:not(:disabled)').forEach(b => b.addEventListener('click', () => {
+    tanggalEl.value = b.dataset.date;
+    tanggalLabel.textContent = fmtTanggal(b.dataset.date);
+    tanggalLabel.classList.remove('ph');
+    calendarEl.classList.remove('open');
+    tanggalBtn.setAttribute('aria-expanded','false');
+    updateSummary();
+  }));
+}
+tanggalBtn.addEventListener('click', () => {
+  const open = calendarEl.classList.toggle('open');
+  tanggalBtn.setAttribute('aria-expanded', open);
+  if (open) renderCalendar();
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('.date-wrap')){ calendarEl.classList.remove('open'); tanggalBtn.setAttribute('aria-expanded','false'); }
 });
 
 function normalisasiWA(nomor){
@@ -764,6 +823,7 @@ document.getElementById('bookingForm').addEventListener('submit', async e => {
     formMsg.className = 'form-msg ok';
     formMsg.textContent = 'Booking berhasil terkirim. Tim Rumah Sehat Hobiis akan menghubungi Anda via WhatsApp ' + d.nomor_whatsapp + ' untuk konfirmasi jadwal. Terima kasih!';
     e.target.reset();
+    tanggalLabel.textContent = 'Pilih tanggal…'; tanggalLabel.classList.add('ph');
     panelSendiri.hidden = true; panelKlinik.hidden = false;
     summary.classList.remove('show');
   } catch (err) {
